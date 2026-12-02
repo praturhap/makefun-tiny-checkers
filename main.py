@@ -23,12 +23,12 @@ def jm(q,k,P,O,K,s,pa,out):
    if k<2 and db&CR[s]:out.append((P|db,O^ob,K&~ob|db,pa+(d,)))
    else:jm(d,k,P,O^ob,K&~ob,s,pa+(d,),out)
  if not f and len(pa)>1:out.append((P|1<<q,O,K|(1<<q)*(k>1),pa))
-def gen(P,O,K,s):
+def gen(P,O,K,s,z=0):
  out=[];m=P
  while m:
   b=m&-m;m^=b;q=b.bit_length()-1
   jm(q,2 if K&b else s,P^b,O,K&~b,s,(q,),out)
- if out:return out,1
+ if out or z:return out,1
  occ=P|O;m=P
  while m:
   b=m&-m;m^=b;q=b.bit_length()-1;k=2 if K&b else s
@@ -55,9 +55,8 @@ def sr(P,O,K,s,d,a,b,pl):
  global N
  N+=1
  if N>LIM:raise X
- mv,c=gen(P,O,K,s)
- if not mv:return pl-9999
- if d<=0 and not c:return ev(P,O,K,s)
+ mv=gen(P,O,K,s,d<1)[0]
+ if not mv:return ev(P,O,K,s) if d<1 else pl-9999
  e=T.get((P,O,K,s));bm=0
  if e:
   bm=e[3]
@@ -103,6 +102,6 @@ while 1:
     else:W|=1<<i
     if c in"BW":K|=1<<i
   s=t=="w"
-  m="".join(nm(q) for q in pick(*((W,B) if s else (B,W)),K,int(s),6000))
+  m="".join(nm(q) for q in pick(*((W,B) if s else (B,W)),K,int(s),7000))
   if m not in g["legal_moves"]:m=g["legal_moves"][0]
   g=post("/move",{"game":g["game"],"move":m})
